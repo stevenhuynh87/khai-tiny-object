@@ -1,0 +1,15 @@
+# AI-TOD reading note
+- AI-TOD targets tiny objects in aerial imagery and reports COCO-style detection performance.
+- The authors describe 700,621 instances in eight categories across 28,036 images.
+- Images are 800 x 800 patches; the paper reports mean object size near 12.8 px.
+- The paper describes size using geometric side length, `sqrt(width*height)`.
+- Reported object sizes are below 64 px, with most instances below 16 px.
+- The dataset paper does not define Sprint 03 bins as universal semantic classes.
+- Project bins `<8`, `[8,16)`, and `[16,32)` are reporting groups requested by Issue #3.
+- These operational bins are not formal AI-TOD class labels.
+- COCO-style AP aggregates IoU thresholds 0.50–0.95; AP50 is reported separately.
+- APsmall/APtiny results depend on evaluation code and stated size boundaries.
+- Categories: airplane, bridge, storage tank, ship, swimming pool, vehicle, person, wind mill.
+- The official project README states the license is CC BY-NC-SA 4.0.
+- Sprint 03 does not modify or process the local AI-TOD-v2 data.
+- Citation: Wang et al., “Tiny Object Detection in Aerial Images,” ICPR 2021, DOI 10.1109/ICPR48806.2021.9413340; https://github.com/jwwangchn/AI-TOD
