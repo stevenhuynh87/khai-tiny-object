@@ -1,0 +1,2 @@
+model,seed,device,gpu_name,gpu_vram_bytes,python_version,pytorch_version,cuda_runtime,precision,input_shape,parameter_count,counted_flops,flops_complete,zero_flop_operators,unsupported_operators,latency_ms,peak_memory_bytes,peak_memory_metric,warmup_iterations,measured_iterations
+SanityModel,2025,cuda,NVIDIA GeForce RTX 3060 Ti,8589410304,3.12.10,2.5.1+cu121,12.1,fp16,1x3x64x64,826,6488096,False,aten.t|aten.view,aten.mean|aten.relu,0.189520,9597952,peak_allocated_including_model_and_input,50,200
