@@ -1,0 +1,15 @@
+# VisDrone2019-DET reading note
+- VisDrone is an aerial-image/video benchmark collected by the AISKYEYE team.
+- This sprint uses still-image VisDrone2019-DET train and validation splits.
+- The official repository lists 6,471 train images and 548 validation images.
+- Ground-truth rows are `left,top,width,height,score,class,truncation,occlusion`.
+- Coordinates are absolute pixels with the top-left corner as the origin.
+- Score `1` is retained for evaluation; score `0` means ignored.
+- IDs 1–10 are pedestrian, people, bicycle, car, van, truck, tricycle, awning-tricycle, bus, and motor.
+- Category 0 marks ignored regions; category 11 (`others`) is excluded from the ten-class protocol.
+- This converter keeps categories 0/11 and score-zero boxes out of positive targets.
+- Truncation and occlusion attributes are retained on converted records.
+- The official download README provides links but does not state a dataset license.
+- The official toolkit describes the code as intended for research purposes.
+- Do not redistribute the dataset; obtain permission for uses beyond research.
+- Citation: Zhu et al., TPAMI 2021, DOI 10.1109/TPAMI.2021.3119563; https://github.com/VisDrone/VisDrone-Dataset

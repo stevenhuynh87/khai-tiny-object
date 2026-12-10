@@ -8,3 +8,5 @@ __pycache__/
 results/*
 !results/.gitkeep
 !results/profile_sanity.csv
+!results/visdrone_stats.csv
+!results/visdrone_conversion_report.json
