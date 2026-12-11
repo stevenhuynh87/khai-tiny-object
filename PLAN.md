@@ -13,7 +13,7 @@ Bản 2 thay bản đầu theo ba giả định mới: Khải làm 6 giờ mỗi
 Hướng khuyến nghị giữ nguyên (phương án A: phân tích chi phí và độ bền kèm một cải tiến nhẹ), nhưng phạm vi thu hẹp rõ rệt. Bỏ TensorRT và Jetson, bỏ SODA-D, bỏ INT8 toàn mô hình, giảm số loại corruption, chỉ làm một ý tưởng cải tiến. Phần "thiết bị biên" trở thành proxy: CPU với số luồng cố định, GPU 12 GB ở FP16, và lượng tử hóa động của PyTorch. Bài báo phải ghi đúng là proxy và không được viết là đo trên thiết bị biên.
 Yếu tố quyết định là khả thi vận hành (C13 mức 6) chặn lại phạm vi, trong khi chất lượng học thuật (mức 1) giữ lại các cổng kiểm tra. Với 312 giờ tổng cộng, kế hoạch vừa đủ; bất kỳ sprint nào trễ hai tuần sẽ đẩy ngày nộp lùi.
 Rủi ro cao nhất: ngân sách giờ, không có code ReDHF, và việc reviewer có chấp nhận số đo proxy thay cho thiết bị biên hay không.
-Bước tiếp theo: Khải làm Issue 01; thầy duyệt ngân sách tài nguyên ở Issue 04 và chốt ngưỡng ở Issue 07.
+Bước tiếp theo: Khải làm Issue 01; thầy đã chốt ngưỡng G5 và ngân sách tài nguyên ngày 11/12/2026, con số cuối đóng băng ở Issue 07.
 
 ## 2. Bối cảnh và những gì đã xác minh
 
@@ -91,11 +91,9 @@ Sprint 6 trùng dịp Tết Nguyên đán nên chỉ khoảng 8 giờ. Mỗi spr
 - Sprint 12: G2 (hết sprint 12): bản đầy đủ cho dấu tăng AP cùng chiều với paper, vượt ngưỡng ý nghĩa, trên ít nhất một tập. Nếu không đạt, hạ mục tiêu thành 'phân tích độc lập' (phương án B) và báo thầy trước khi sang P3.
 - Sprint 15: G3 (hết sprint 15): chốt câu hỏi nghiên cứu, danh sách đóng góp và tạp chí mục tiêu. Tiêu chí: phạm vi, giới hạn trang, chính sách preprint, và việc tạp chí có chấp nhận số đo proxy thay cho thiết bị biên không. Kiểm tra trên trang chính thức.
 - Sprint 17: G4 (hết sprint 17): chốt giả thuyết cải tiến. Nếu không giả thuyết nào có dữ liệu ủng hộ, chuyển sang phương án B (bài phân tích).
-- Sprint 21: G5 (hết sprint 21): phương pháp đạt một trong hai: giảm chi phí nhánh độ phân giải cao ít nhất 25% với mất AP không quá 0.3 (và không vượt ngưỡng ý nghĩa của sprint 7), hoặc cải thiện độ bền tương đối ít nhất 1.0 điểm. Ngưỡng là đề xuất, cần thầy chốt. Nếu không đạt, viết theo phương án B.
+- Sprint 21: G5 (hết sprint 21): đạt một trong hai điều kiện. (a) Chi phí: FLOPs của nhánh độ phân giải cao giảm ít nhất 25% và latency CPU proxy giảm ít nhất 15%, đồng thời AP và APt trên VisDrone giảm không quá 1 lần độ lệch seed đo ở Sprint 7 (tức không phân biệt được với baseline). (b) Độ bền: độ giảm AP tương đối, trung bình trên 12 điều kiện (4 loại corruption, 3 mức), thấp hơn baseline ít nhất 1.0 điểm, và mức chênh này vượt 2 lần độ lệch seed. Thầy đã chốt quy tắc và các mức 25%, 15%, 1.0 điểm ngày 11/12/2026; độ lệch seed được điền ở Sprint 7. Nếu không đạt, viết theo phương án B.
 
 ## 7. Chi tiết từng sprint
-
-Chi tiết task code và paper của từng sprint nằm trong tab Issues của repo (#1 đến #26, số issue trùng số sprint). Phần dưới tóm tắt mục tiêu, bước thực hiện và paper đọc.
 
 ### P0 Khởi động
 
@@ -164,7 +162,7 @@ Mục tiêu: Một baseline DETR chạy end-to-end (train, eval) ở quy mô nh�
 Các bước thực hiện:
 
 1. Chọn codebase theo tiêu chí: code công khai, giấy phép cho phép, có đường chạy thuần PyTorch cho deformable attention, vừa 12 GB. Ứng viên: Deformable DETR (có bản `ms_deform_attn_core_pytorch`), repo Dome-DETR (abstract nêu có code), RT-DETR. Ghi `docs/adr-001-codebase.md`.
-1. Đặt ngân sách tài nguyên: backbone nhỏ (ResNet-18 hoặc ResNet-50 pretrained), ảnh 640 px, AMP, batch nhỏ kèm gradient accumulation. Ghi vào `docs/compute_budget.md`.
+1. Đặt ngân sách tài nguyên tạm và ghi vào `docs/compute_budget.md` theo mục 9 (giới hạn cứng 12 giờ GPU mỗi lần chạy, tổng 25 đến 30 lần; backbone nhỏ pretrained, ảnh 640 px, AMP, batch nhỏ kèm gradient accumulation).
 1. Smoke test 1 epoch trên 5% dữ liệu, kiểm tra loss giảm và VRAM không tràn.
 1. Cho `profile.py` tự ghi params, FLOPs, latency vào CSV sau mỗi lần eval.
 
@@ -218,7 +216,7 @@ Các bước thực hiện:
 
 1. Chạy lại baseline VisDrone với seed thứ hai; tính chênh lệch AP giữa hai seed.
 1. Viết `docs/baseline_report.md`: so với số công bố (Dome-DETR, ReDHF) và giải thích chênh lệch do backbone, độ phân giải, số epoch. Bài báo chỉ so với baseline do mình huấn luyện cùng ngân sách.
-1. Đóng băng ngân sách tài nguyên và đặt ngưỡng 'có ý nghĩa' bằng khoảng 2 lần độ chênh giữa hai seed.
+1. Đóng băng ngân sách tài nguyên và đặt ngưỡng 'có ý nghĩa' bằng khoảng 2 lần độ chênh giữa hai seed. Điền độ lệch seed vào ngưỡng G5 (mục 6).
 
 Đọc paper:
 
@@ -366,7 +364,7 @@ Các bước thực hiện:
 Đọc paper:
 
 - A White Paper on Neural Network Quantization (arXiv:2106.08295; ID từ kiến thức nền, cần kiểm tra). Trả lời: Chỉ đọc phần PTQ và lượng tử hóa động; ghi hạn chế của việc chỉ dùng PyTorch.
-- Author guidelines của tạp chí IEEE Letters mục tiêu (giới hạn trang, template, chính sách preprint) (trang tạp chí trên ieee.org; cần kiểm tra). Trả lời: Đọc phạm vi và giới hạn trang của hai tạp chí ứng viên để chọn.
+- Author guidelines của tạp chí IEEE Letters mục tiêu (giới hạn trang, template, chính sách preprint) (trang tạp chí trên ieee.org; ID từ kiến thức nền, cần kiểm tra). Trả lời: Đọc phạm vi và giới hạn trang của hai tạp chí ứng viên để chọn.
 
 Hoàn thành khi: `docs/research_question.md` được thầy ký duyệt.
 
@@ -481,7 +479,7 @@ Các bước thực hiện:
 
 Hoàn thành khi: Bảng kết quả chính nháp.
 
-Cổng quyết định: G5 (hết sprint 21): phương pháp đạt một trong hai: giảm chi phí nhánh độ phân giải cao ít nhất 25% với mất AP không quá 0.3 (và không vượt ngưỡng ý nghĩa của sprint 7), hoặc cải thiện độ bền tương đối ít nhất 1.0 điểm. Ngưỡng là đề xuất, cần thầy chốt. Nếu không đạt, viết theo phương án B.
+Cổng quyết định: G5 (hết sprint 21): đạt một trong hai điều kiện. (a) Chi phí: FLOPs của nhánh độ phân giải cao giảm ít nhất 25% và latency CPU proxy giảm ít nhất 15%, đồng thời AP và APt trên VisDrone giảm không quá 1 lần độ lệch seed đo ở Sprint 7 (tức không phân biệt được với baseline). (b) Độ bền: độ giảm AP tương đối, trung bình trên 12 điều kiện (4 loại corruption, 3 mức), thấp hơn baseline ít nhất 1.0 điểm, và mức chênh này vượt 2 lần độ lệch seed. Thầy đã chốt quy tắc và các mức 25%, 15%, 1.0 điểm ngày 11/12/2026; độ lệch seed được điền ở Sprint 7. Nếu không đạt, viết theo phương án B.
 
 
 ### P6 Thí nghiệm cuối
@@ -498,7 +496,7 @@ Các bước thực hiện:
 
 Đọc paper:
 
-- Author guidelines của tạp chí IEEE Letters mục tiêu (trang tạp chí trên ieee.org; cần kiểm tra). Trả lời: Đọc hướng dẫn tác giả: giới hạn trang, định dạng, chính sách preprint, chính sách dùng AI.
+- Author guidelines của tạp chí IEEE Letters mục tiêu (giới hạn trang, template, chính sách preprint) (trang tạp chí trên ieee.org; ID từ kiến thức nền, cần kiểm tra). Trả lời: Đọc hướng dẫn tác giả: giới hạn trang, định dạng, chính sách preprint, chính sách dùng AI.
 
 Hoàn thành khi: Bảng sinh tự động; checkpoint đóng băng.
 
@@ -514,7 +512,7 @@ Các bước thực hiện:
 
 Đọc paper:
 
-- Ba bài IEEE Letters gần đây của tạp chí mục tiêu (trang tạp chí trên ieee.org; cần kiểm tra). Trả lời: Cấu trúc, độ dài mục, cách trình bày bảng.
+- Author guidelines của tạp chí IEEE Letters mục tiêu (giới hạn trang, template, chính sách preprint) (trang tạp chí trên ieee.org; ID từ kiến thức nền, cần kiểm tra). Trả lời: Đọc ba bài Letters gần đây của tạp chí mục tiêu: cấu trúc, độ dài mục, cách trình bày bảng.
 
 Hoàn thành khi: Bộ hình chốt; repo chạy được từ máy sạch.
 
@@ -606,7 +604,8 @@ Quy ước: "đã xác minh" nghĩa là trang paper đã được mở và đố
 ## 9. Kế hoạch compute
 
 - Huấn luyện: một GPU 12 GB; chạy nền qua đêm; ước lượng thời gian thật cập nhật ở Sprint 5 (`docs/compute_actuals.md`).
-- Tổng số lần huấn luyện dự kiến khoảng 25 đến 30: 2 baseline VisDrone, 1 baseline AI-TOD-v2, 4 cấu hình ReDHF trên VisDrone, 1 ReDHF trên AI-TOD-v2, 3 giá trị k, 1 cấu hình chọn trên AI-TOD-v2, seed bổ sung cho hàng chính. Nếu một lần chạy quá 12 giờ thì cắt: bỏ AI-TOD-v2 cho ReDHF, hoặc giảm epoch, hoặc giảm số giá trị k.
+- Tổng số lần huấn luyện dự kiến khoảng 25 đến 30: 2 baseline VisDrone, 1 baseline AI-TOD-v2, 4 cấu hình ReDHF trên VisDrone, 1 ReDHF trên AI-TOD-v2, 3 giá trị k, 1 cấu hình chọn trên AI-TOD-v2, seed bổ sung cho hàng chính. Nếu một lần chạy quá 12 giờ hoặc tổng vượt khả năng thì cắt theo thứ tự: seed bổ sung, rồi AI-TOD-v2 cho ReDHF, rồi số giá trị k.
+- Ngân sách tài nguyên (thầy chốt 11/12/2026): giới hạn cứng 12 giờ GPU mỗi lần chạy, tổng 25 đến 30 lần. Cấu hình ban đầu: backbone pretrained nhỏ (ResNet-18, thử ResNet-50 nếu vừa 12 GB), ảnh 640 px, AMP, batch nhỏ cộng gradient accumulation. Ngân sách tạm ở Issue 04, kiểm tra bằng thời gian thật ở Sprint 5, đóng băng ở Issue 07 cùng ngưỡng ý nghĩa; sau đó không đổi.
 - Biên (proxy): latency CPU với số luồng cố định, latency GPU FP16, FLOPs, params, bộ nhớ đỉnh, lượng tử hóa động cho lớp Linear. Không có số đo phần cứng nhúng.
 - Dữ liệu và checkpoint lưu ngoài repo (Drive hoặc ổ lab); repo chỉ chứa config, script, kết quả CSV.
 
@@ -621,14 +620,14 @@ Quy ước: "đã xác minh" nghĩa là trang paper đã được mở và đố
 ## 11. Chỉ số thành công
 
 - Tái hiện: dấu tăng AP cùng chiều với paper gốc, vượt ngưỡng ý nghĩa (G2).
-- Phương pháp: giảm ít nhất 25% chi phí nhánh độ phân giải cao với mất AP không quá 0.3, hoặc tăng độ bền tương đối ít nhất 1.0 điểm (G5; ngưỡng chờ thầy chốt).
+- Phương pháp: đạt G5 theo mục 6 (giảm FLOPs nhánh độ phân giải cao 25% và latency CPU proxy 15% mà AP, APt không tụt quá 1 lần độ lệch seed; hoặc độ bền tương đối tốt hơn 1.0 điểm và vượt 2 lần độ lệch seed).
 - Quy trình: bản thảo nộp trước 14/11/2027, tối đa lùi 2 sprint; repo chạy được từ máy sạch.
 
 ## 12. Rủi ro và cách giảm
 
 | Rủi ro | Dấu hiệu | Giảm thiểu |
 |---|---|---|
-| Hết giờ (6 giờ mỗi tuần) | Hai sprint liên tiếp không xong issue | Cắt theo thứ tự: ý tưởng B, AI-TOD-v2 cho ReDHF, seed bổ sung; lùi nộp tối đa 2 sprint |
+| Hết giờ (6 giờ mỗi tuần) | Hai sprint liên tiếp không xong issue | Bỏ ý tưởng B trước, rồi cắt theo thứ tự ở mục 9 (seed bổ sung, AI-TOD-v2 cho ReDHF, số giá trị k); lùi nộp tối đa 2 sprint |
 | Không có code ReDHF, tái hiện không ra | G2 thất bại | Giới hạn 1 sprint debug; chuyển phương án B |
 | 12 GB VRAM không đủ | OOM ở Sprint 4 hoặc 8 | Giảm độ phân giải, backbone nhỏ hơn, gradient checkpointing; ghi vào bài |
 | Deformable attention thuần PyTorch quá chậm | Một lần chạy quá 12 giờ | Giảm epoch, giảm số lần chạy, giảm kích thước dữ liệu huấn luyện |
@@ -640,4 +639,4 @@ Quy ước: "đã xác minh" nghĩa là trang paper đã được mở và đố
 
 Cuối mỗi giai đoạn, thầy và Khải xem lại: ước lượng giờ có đúng không, GPU có đủ không, cần cắt phần nào. Điều chỉnh ghi vào cuối file này kèm ngày và lý do.
 
-Bước tiếp theo: Khải làm Issue 01; thầy duyệt ngân sách tài nguyên ở Issue 04 và chốt ngưỡng ở Issue 07.
+Bước tiếp theo: Khải làm Issue 01; thầy đã chốt ngưỡng G5 và ngân sách tài nguyên ngày 11/12/2026, con số cuối đóng băng ở Issue 07.
