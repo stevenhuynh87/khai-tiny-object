@@ -9,9 +9,7 @@ def test_contact_sheet_contains_all_review_images(tmp_path) -> None:
     input_dir = tmp_path / "review"
     input_dir.mkdir()
     for index in range(1, 4):
-        Image.new("RGB", (40, 20), "white").save(
-            input_dir / f"review_{index:02d}.jpg"
-        )
+        Image.new("RGB", (40, 20), "white").save(input_dir / f"review_{index:02d}.jpg")
     output = tmp_path / "contact_sheet.jpg"
 
     count = build_contact_sheet(
