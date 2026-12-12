@@ -12,8 +12,11 @@
   retrieved from the [Ultralytics assets release](https://github.com/ultralytics/assets/releases/download/v0.0.0/VisDrone2019-DET-train.zip).
   Its size is 1,549,875,511 bytes and its locally computed SHA-256 is
   `86a77eba93137bfc16e4993860de9245b0675c0dba0d3ab98fb458699e256f84`.
-  This matches the Hugging Face LFS checksum for the same raw archive; extraction
-  produced 6,471 images and 6,471 annotation files.
+  A prior local comparison found the same SHA-256 in a third-party Hugging Face
+  LFS copy; extraction produced 6,471 images and 6,471 annotation files.
+  **No checksum published by the official VisDrone source was available** for
+  verification. Agreement with a third-party mirror is useful for reproducibility
+  but **does not prove byte-for-byte identity with the original release**.
 - The public official README does not specify a dataset license. The toolkit
   describes itself as research-purpose code and the data are distributed via
   the challenge website. Treat the data as non-redistributable until the
@@ -33,6 +36,58 @@ category 11 (others), and any score-zero row are saved in the custom
 out-of-image, or non-positive boxes are recorded in `invalid_annotations` and
 excluded from positive/ignored target lists. Truncation and occlusion metadata
 are retained. The dataloader exposes ignored boxes separately.
+
+### Evaluation policy: ignored regions (Sprint 03 decision; validate by Sprint 05)
+
+- **Do not compare plain COCOeval AP directly to official VisDrone numbers.** Our
+  `ignored_annotations` is a project-specific JSON key, not a field read by
+  pycocotools. Without special handling, detections in ignored regions can
+  count as false positives. Our conversion excludes categories 0/11 and
+  score-zero rows from positive GT; preserve their metadata for the evaluator.
+- **Planned primary protocol:** Python COCOeval after VisDrone-style region
+  processing. Build the **union pixel mask of official category-0 ignored
+  regions**, remove a detection when at least half of its box area is inside
+  this mask, and apply the corresponding rule to evaluable GT. The official
+  MATLAB toolkit implements this in
+  [`dropObjectsInIgr.m`](https://github.com/VisDrone/VisDrone2018-DET-toolkit/blob/master/utils/dropObjectsInIgr.m).
+  The overlap criterion is **intersection / detection area**, **not IoU**.
+  Ignore/score-zero annotation behavior during matching must also be checked
+  against the official toolkit before finalizing the evaluator.
+- The official toolkit uses **AP across IoU 0.50:0.05:0.95** and
+  **maxDets=500** for the reported AP; its AR options include 1, 10, 100,
+  and 500. See [`evalDET.m`](https://github.com/VisDrone/VisDrone2018-DET-toolkit/blob/master/evalDET.m)
+  and [`calcAccuracy.m`](https://github.com/VisDrone/VisDrone2018-DET-toolkit/blob/master/utils/calcAccuracy.m).
+  Configure Python COCOeval `params.maxDets = [1, 10, 500]` for the planned
+  protocol and document any remaining differences (the MATLAB matching/AP
+  implementation is not necessarily identical to pycocotools).
+- **Diagnostic only:** retain an unfiltered, standard-COCOeval run, explicitly
+  labeled `COCOeval-unfiltered`, to quantify the protocol difference. Do not
+  mix its AP with the planned VisDrone-compatible series.
+- **Paper comparability:** ReDHF (arXiv:2611.07994v1, Sec. 4.1, Table 2;
+  Appendix C) reports VisDrone *validation* AP (0.50:0.05:0.95) and APs, e.g.
+  DINO-4scale 34.3 -> 35.4; DQ-DETR 35.7 -> 37.1; Dome-DETR-S 35.9 -> 37.5.
+  It states that it follows the original settings for Dome-DETR/DQ-DETR, but
+  **does not specify the ignored-region filter or maxDets setting in the
+  supplied paper**. Treat these values as *literature reference*, not a
+  verified same-protocol target. Before Sprint 05, inspect baseline evaluator
+  code and compare protocol outputs on the *same predictions*; freeze the
+  decision and its exact version in this document.
+
+### DETR foreground label policy (implementation and tests in Sprint 04)
+
+- Keep official VisDrone `category_id = 1..10` in stored COCO JSON and in
+  evaluator-facing predictions; never re-index the ground-truth source file.
+- Use **10 contiguous foreground labels** inside the detector:
+  `model_label = category_id - 1` (1 -> 0, ..., 10 -> 9). Convert prediction
+  categories back using `category_id = model_label + 1` for VisDrone evaluation.
+- Set `num_classes = 10` for the ten foreground classes. For a conventional
+  softmax DETR with a no-object logit, background is indexed after these ten
+  classes (index 10); classification-head details must follow the chosen
+  architecture rather than being assumed for every DETR variant.
+- **Current Sprint 03 loader returns official IDs 1..10** in
+  `target['labels']`. Sprint 04 must apply the mapping at the model interface,
+  add forward/reverse and invalid-ID unit tests, and verify no class-10 target
+  is interpreted as no-object by a softmax DETR loss.
 
 ### Measured split statistics
 
@@ -55,9 +110,23 @@ are recorded rather than silently counted; train and val have no missing label
 files. The CSV contains exact counts, percentages, and geometric-side summaries.
 
 `scripts/dataset_stats.py` writes the compact `results/visdrone_stats.csv`.
-The full COCO JSON files and this run's conversion report remain in the
-resource workspace, outside Git; the report records ignored, invalid, and
-missing-label counts.
+The full COCO JSON files remain in the local resource workspace, outside Git.
+Commit the small `results/visdrone_conversion_report.json` generated by the
+converter (including split counts, invalid reasons, and missing labels) and a
+small annotated visual-QA contact sheet in `results/`, subject to the
+VisDrone redistribution/permission constraints described above. The 30 full
+source images and the converted dataset must not be committed.
+
+### Locally generated COCO JSON integrity (SHA-256)
+
+These hashes identify the exact *converted* COCO files used in the project;
+they are **not official VisDrone checksums**. Recheck after every conversion
+change, using `Get-FileHash -Algorithm SHA256` on the local files.
+
+| Split | File | SHA-256 |
+|---|---|---|
+| train | `instances_visdrone_train.json` | `dabbcb80b9ea6da0a92109139832f2ac2d673c4bd8220d82c2b74a5f49f307f0` |
+| val | `instances_visdrone_val.json` | `8a34c6136a674d5ba2ad405ecb5694429dfad09196494d60d03f35b43645e386` |
 
 ## AI-TOD
 
