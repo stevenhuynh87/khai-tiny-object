@@ -7,4 +7,3 @@ __pycache__/
 *.log
 results/*
 !results/.gitkeep
-!results/profile_sanity.csv
