@@ -44,22 +44,32 @@ are retained. The dataloader exposes ignored boxes separately.
   pycocotools. Without special handling, detections in ignored regions can
   count as false positives. Our conversion excludes categories 0/11 and
   score-zero rows from positive GT; preserve their metadata for the evaluator.
-- **Planned primary protocol:** Python COCOeval after VisDrone-style region
-  processing. Build the **union pixel mask of official category-0 ignored
+- **Planned evaluator development:** Python COCOeval after VisDrone-style region
+  processing, with final reference figures computed using the official toolkit
+  (or a verified Python port). Build the **union pixel mask of official category-0 ignored
   regions**, remove a detection when at least half of its box area is inside
   this mask, and apply the corresponding rule to evaluable GT. The official
   MATLAB toolkit implements this in
   [`dropObjectsInIgr.m`](https://github.com/VisDrone/VisDrone2018-DET-toolkit/blob/master/utils/dropObjectsInIgr.m).
   The overlap criterion is **intersection / detection area**, **not IoU**.
-  Ignore/score-zero annotation behavior during matching must also be checked
-  against the official toolkit before finalizing the evaluator.
+  Official `saveAnnoRes.m` flips VisDrone score 0 into an **ignore-match flag**
+  for `evalRes.m`: these same-class GT boxes are not positives, but detections
+  matched to them are ignored rather than counted as FP. Thus simply dropping
+  score-zero annotations is insufficient for equivalence. Their exact
+  treatment must be included in the evaluator verification before Sprint 05.
 - The official toolkit uses **AP across IoU 0.50:0.05:0.95** and
   **maxDets=500** for the reported AP; its AR options include 1, 10, 100,
   and 500. See [`evalDET.m`](https://github.com/VisDrone/VisDrone2018-DET-toolkit/blob/master/evalDET.m)
   and [`calcAccuracy.m`](https://github.com/VisDrone/VisDrone2018-DET-toolkit/blob/master/utils/calcAccuracy.m).
+  **Important:** the toolkit uses `VOCap.m` for continuous precision-recall
+  integration, whereas COCOeval uses COCO's sampled precision-recall AP. It
+  also caps detections to 500 per image *before class filtering*. Therefore,
+  a prefilter + COCOeval pipeline is a documented **approximation**, not an
+  interchangeable implementation of official VisDrone AP.
   Configure Python COCOeval `params.maxDets = [1, 10, 500]` for the planned
-  protocol and document any remaining differences (the MATLAB matching/AP
-  implementation is not necessarily identical to pycocotools).
+  diagnostic comparison. **Primary reported VisDrone-comparable AP should use
+  the official toolkit or an output-verified Python port**; validate matched
+  detections and AP on fixed predictions before Sprint 05.
 - **Diagnostic only:** retain an unfiltered, standard-COCOeval run, explicitly
   labeled `COCOeval-unfiltered`, to quantify the protocol difference. Do not
   mix its AP with the planned VisDrone-compatible series.
