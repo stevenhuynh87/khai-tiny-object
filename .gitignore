@@ -10,3 +10,7 @@ results/*
 !results/profile_sanity.csv
 !results/visdrone_stats.csv
 !results/visdrone_conversion_report.json
+# Sprint 03: keep raw datasets and rendered images out of Git.
+/data/
+!results/visdrone_stats_resized.csv
+!results/visdrone_review_manifest.csv

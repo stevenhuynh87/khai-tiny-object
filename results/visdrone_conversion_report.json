@@ -10,7 +10,7 @@
       "non_positive_box_size": 3
     },
     "missing_annotation_file_names": [],
-    "annotation_file": "F:\\Jetson_CVPR\\Jetson_Tiny_Object\\khai-tiny-object\\data\\VisDrone2019-DET\\coco_final\\annotations\\instances_visdrone_train.json"
+    "annotation_file": "coco_final/annotations/instances_visdrone_train.json"
   },
   {
     "split": "val",
@@ -21,6 +21,6 @@
     "missing_annotation_files": 0,
     "invalid_reasons": {},
     "missing_annotation_file_names": [],
-    "annotation_file": "F:\\Jetson_CVPR\\Jetson_Tiny_Object\\khai-tiny-object\\data\\VisDrone2019-DET\\coco_final\\annotations\\instances_visdrone_val.json"
+    "annotation_file": "coco_final/annotations/instances_visdrone_val.json"
   }
 ]

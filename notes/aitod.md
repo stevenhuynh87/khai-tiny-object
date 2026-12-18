@@ -1,15 +1,12 @@
 # AI-TOD reading note
-- AI-TOD targets tiny objects in aerial imagery and reports COCO-style detection performance.
-- The authors describe 700,621 instances in eight categories across 28,036 images.
-- Images are 800 x 800 patches; the paper reports mean object size near 12.8 px.
-- The paper describes size using geometric side length, `sqrt(width*height)`.
-- Reported object sizes are below 64 px, with most instances below 16 px.
-- The dataset paper does not define Sprint 03 bins as universal semantic classes.
-- Project bins `<8`, `[8,16)`, and `[16,32)` are reporting groups requested by Issue #3.
-- These operational bins are not formal AI-TOD class labels.
-- COCO-style AP aggregates IoU thresholds 0.50–0.95; AP50 is reported separately.
-- APsmall/APtiny results depend on evaluation code and stated size boundaries.
-- Categories: airplane, bridge, storage tank, ship, swimming pool, vehicle, person, wind mill.
-- The official project README states the license is CC BY-NC-SA 4.0.
-- Sprint 03 does not modify or process the local AI-TOD-v2 data.
-- Citation: Wang et al., “Tiny Object Detection in Aerial Images,” ICPR 2021, DOI 10.1109/ICPR48806.2021.9413340; https://github.com/jwwangchn/AI-TOD
+
+- Wang et al., *Tiny Object Detection in Aerial Images*, ICPR 2020 (published 2021), DOI [10.1109/ICPR48806.2021.9413340](https://doi.org/10.1109/ICPR48806.2021.9413340), introduce AI-TOD: 28,036 aerial images, 700,621 objects, eight categories, mean object size about 12.8 px.
+- The source dataset consists of 800 x 800 patches. Categories: airplane, bridge, storage tank, ship, swimming pool, vehicle, person, wind mill.
+- Xu et al., [Dot Distance for Tiny Object Detection in Aerial Images](https://openaccess.thecvf.com/content/CVPR2021W/EarthVision/papers/Xu_Dot_Distance_for_Tiny_Object_Detection_in_Aerial_Images_CVPRW_2021_paper.pdf), Sec. 5.1 (CVPRW 2021), explicitly attributes the following size groups to AI-TOD: very tiny 2–8 px, tiny 8–16 px, small 16–32 px, medium 32–64 px. The full ICPR paper could not be independently retrieved; these ranges are verified via the follow-up paper and the authors' evaluator below.
+- The size of an individual box is its geometric side length, `sqrt(width * height)`; equivalently, compare its area with squared thresholds.
+- Xu et al., [AI-TOD-v2/NWD](https://arxiv.org/abs/2206.13996), Sec. 6.1, confirms the metric names and IoU averaging. Size-specific AP: APvt (very tiny), APt (tiny), APs (small), APm (medium); overall AP averages IoU thresholds 0.50:0.05:0.95; AP50 and AP75 are single-IoU metrics. AI-TOD evaluation also reports AP25.
+- The authors' [cocoapi-aitod evaluator](https://github.com/jwwangchn/cocoapi-aitod/blob/master/aitodpycocotools/aitodpycocotools/cocoeval.py), `Params.setDetParams`, defines area ranges from 0 to 8², 8² to 16², 16² to 32², and 32² upwards (upper sentinel 100000²); its default maximum detection settings are 1, 100, 1500.
+- **Mapping:** project `<8` corresponds approximately to very tiny but also admits sizes below 2; `[8,16)` corresponds to tiny and `[16,32)` to small; `>=32` includes medium and any larger boxes. Project bins are disjoint and half-open; the authors' evaluator uses inclusive area endpoints (`area < lower` or `area > upper` is ignored), so an exact boundary can enter two adjacent evaluation ranges. Do not equate counts or AP across these definitions without checking the actual evaluator.
+- **Limitations:** a few pixels of localization error strongly affect IoU. Missing objects and imprecise annotations in AI-TOD motivated the relabeled AI-TOD-v2 ([Xu et al., 2022](https://arxiv.org/abs/2206.13996)). The v1 and v2 annotation counts must not be conflated.
+- **Research relevance:** scale-stratified AP is needed to determine whether high-resolution DETR features help truly tiny objects, rather than only improving aggregate AP. Keep VisDrone evaluation independent of AI-TOD protocol; the AI-TOD-v2 data and evaluator are reserved for Sprint 06.
+- Official project and license: [AI-TOD](https://github.com/jwwangchn/AI-TOD), [CC BY-NC-SA 4.0 dataset card](https://huggingface.co/datasets/jwwangchn/AI-TOD). No AI-TOD files are modified or processed in Sprint 03.

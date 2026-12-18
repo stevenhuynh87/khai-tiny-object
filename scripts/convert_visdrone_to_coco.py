@@ -4,12 +4,23 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 from pathlib import Path
 
-from src.datasets.visdrone import convert_visdrone_split
+
+def relative_annotation_path(path: Path, dataset_root: Path) -> str:
+    """Express report paths relative to --dataset-root, including sibling output."""
+    try:
+        return Path(os.path.relpath(path.resolve(), dataset_root.resolve())).as_posix()
+    except ValueError as error:
+        raise ValueError(
+            "Dataset and COCO output must be on the same drive."
+        ) from error
 
 
 def main() -> None:
+    from src.datasets.visdrone import convert_visdrone_split
+
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--dataset-root",
@@ -32,20 +43,22 @@ def main() -> None:
         nargs="+",
         choices=("train", "val"),
         default=("train", "val"),
-        help="Splits to convert; defaults to train and val.",
     )
     args = parser.parse_args()
-
-    reports = [
-        convert_visdrone_split(
+    relative_annotation_path(args.output_dir, args.dataset_root)
+    reports = []
+    for split in args.splits:
+        report = convert_visdrone_split(
             args.dataset_root / f"VisDrone2019-DET-{split}",
             split,
             args.output_dir,
         )
-        for split in args.splits
-    ]
+        report["annotation_file"] = relative_annotation_path(
+            Path(report["annotation_file"]), args.dataset_root
+        )
+        reports.append(report)
     args.report.parent.mkdir(parents=True, exist_ok=True)
-    args.report.write_text(json.dumps(reports, indent=2), encoding="utf-8")
+    args.report.write_text(json.dumps(reports, indent=2) + "\n", encoding="utf-8")
     for report in reports:
         print(
             f"{report['split']}: images={report['images']}, "
