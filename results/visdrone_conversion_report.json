@@ -1,0 +1,26 @@
+[
+  {
+    "split": "train",
+    "images": 6471,
+    "valid_annotations": 343204,
+    "ignored_annotations": 10343,
+    "invalid_annotations": 3,
+    "missing_annotation_files": 0,
+    "invalid_reasons": {
+      "non_positive_box_size": 3
+    },
+    "missing_annotation_file_names": [],
+    "annotation_file": "coco_final/annotations/instances_visdrone_train.json"
+  },
+  {
+    "split": "val",
+    "images": 548,
+    "valid_annotations": 38759,
+    "ignored_annotations": 1410,
+    "invalid_annotations": 0,
+    "missing_annotation_files": 0,
+    "invalid_reasons": {},
+    "missing_annotation_file_names": [],
+    "annotation_file": "coco_final/annotations/instances_visdrone_val.json"
+  }
+]
