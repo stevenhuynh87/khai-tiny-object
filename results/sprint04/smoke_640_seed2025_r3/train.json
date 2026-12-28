@@ -1,0 +1,14 @@
+{
+  "peak_allocated_bytes": 1159813120,
+  "peak_reserved_bytes": 1247805440,
+  "images": 324,
+  "updates": 81,
+  "seconds": 40.14273490000005,
+  "mean_loss": 8.913057506820302,
+  "first50": 16.549639644622804,
+  "last50": 5.8930275344848635,
+  "first50_median": 11.64915132522583,
+  "last50_median": 5.936349153518677,
+  "loss_decreased": true,
+  "skipped_updates": 0
+}

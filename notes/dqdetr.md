@@ -1,0 +1,13 @@
+# DQ-DETR | How many queries does a tiny-object scene need?
+- Huang et al., ECCV 2024, [arXiv:2404.03507v6](https://arxiv.org/abs/2404.03507v6), §§3.3–3.5 and Tables 5–6.
+- The categorical counting module predicts a count interval from image features at inference. It does not receive test ground truth.
+- The AI-TOD-V2 intervals N ≤ 10, 10 < N ≤ 100, 100 < N ≤ 500 and N > 500 select K = 300, 500, 900 and 1,500 respectively.
+- Density features direct spatial and channel attention in the counting-guided feature enhancement module.
+- A classifier ranks the flattened multi-scale features. The top K supply query content and offsets for four-coordinate anchors.
+- Table 6 compares fixed K = 900 for DINO with dynamic K. Overall AP rises from 25.9 to 30.2 on AI-TOD-V2 test.
+- Relative to 900, the query count changes by −66.7%, −44.4%, 0% or +66.7% depending on the predicted interval.
+- For dense images, the decoder's K² pair count scales by (1500/900)² ≈ 2.78. This is only an analytical self-attention term.
+- The DQ-DETR paper gives no isolated GFLOP or latency delta for dynamic selection. Table 5 ablates AP only.
+- A separate comparison in [Dome-DETR, Table 1](https://arxiv.org/abs/2505.05741v2) reports four-level models at 800 × 800 on AI-TOD-V2.
+- DQ-DETR averages 1,805.4 GFLOPs versus DINO's 338.6 (+1,466.8, 5.33× total). Parameters are 58.7M versus 47M.
+- That gap includes all architectural changes. The count thresholds are dataset-specific and require validation before transfer to VisDrone.

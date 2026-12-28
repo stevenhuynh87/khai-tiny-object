@@ -6,6 +6,18 @@ __pycache__/
 .mypy_cache/
 *.log
 results/*
+# Only the reviewed Sprint 04 measurements. Keep logs, weights and events local.
+!results/sprint04/
+results/sprint04/*
+!results/sprint04/smoke_640_seed2025_r3/
+results/sprint04/smoke_640_seed2025_r3/*
+!results/sprint04/smoke_640_seed2025_r3/config.json
+!results/sprint04/smoke_640_seed2025_r3/train.csv
+!results/sprint04/smoke_640_seed2025_r3/train.json
+!results/sprint04/smoke_640_seed2025_r3/eval.csv
+!results/sprint04/smoke_640_seed2025_r3/eval.json
+!results/sprint04/smoke_640_seed2025_r3/profile.csv
+!results/sprint04/smoke_640_seed2025_r3/summary.json
 !results/.gitkeep
 !results/profile_sanity.csv
 !results/visdrone_stats.csv
