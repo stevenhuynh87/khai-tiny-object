@@ -1,0 +1,43 @@
+{
+  "smoke_pass": true,
+  "train": {
+    "peak_allocated_bytes": 1159813120,
+    "peak_reserved_bytes": 1247805440,
+    "images": 324,
+    "updates": 81,
+    "seconds": 40.14273490000005,
+    "mean_loss": 8.913057506820302,
+    "first50": 16.549639644622804,
+    "last50": 5.8930275344848635,
+    "first50_median": 11.64915132522583,
+    "last50_median": 5.936349153518677,
+    "loss_decreased": true,
+    "skipped_updates": 0
+  },
+  "eval": {
+    "peak_allocated_bytes": 355143680,
+    "peak_reserved_bytes": 1247805440,
+    "images": 28,
+    "seconds": 1.5016959000001862,
+    "mean_loss": 5.679422651018415,
+    "profile_image_id": 85
+  },
+  "wall_seconds": 49.60920380000016,
+  "profile": {
+    "run_id": "smoke_640_seed2025_r3",
+    "epoch": 1,
+    "model": "DeformableDetrForObjectDetection",
+    "device": "NVIDIA GeForce RTX 3060 Ti",
+    "precision": "amp_fp16",
+    "input_shape": "1x3x360x640",
+    "parameter_count": 27879632,
+    "counted_flops": 46748958720,
+    "flops_complete": false,
+    "counted_operators": "aten.addmm|aten.bmm|aten.convolution",
+    "unsupported_operators": "aten._softmax|aten._to_copy|aten._unsafe_view|aten.add|aten.add_|aten.arange|aten.bitwise_not|aten.cat|aten.clamp|aten.clone|aten.copy_|aten.cos|aten.cumsum|aten.div|aten.expand|aten.grid_sampler_2d|aten.lift_fresh|aten.linspace|aten.log|aten.masked_fill|aten.max_pool2d_with_indices|aten.mul|aten.native_group_norm|aten.native_layer_norm|aten.new_zeros|aten.ones|aten.permute|aten.pow|aten.prod|aten.relu|aten.relu_|aten.rsqrt|aten.rsub|aten.select|aten.sigmoid|aten.sin|aten.slice|aten.split|aten.split_with_sizes|aten.stack|aten.sub|aten.sum|aten.transpose|aten.unsqueeze|aten.upsample_nearest2d",
+    "warmup_iterations": 50,
+    "measured_iterations": 200,
+    "latency_ms": 25.043982500000084,
+    "peak_allocated_bytes": 357200896
+  }
+}

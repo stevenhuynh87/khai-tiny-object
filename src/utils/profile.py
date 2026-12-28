@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import csv
 import time
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any
 
 import torch
@@ -97,8 +99,18 @@ def count_parameters(model: nn.Module) -> int:
 
 def count_flops(model: nn.Module, inputs: tuple[torch.Tensor, ...]) -> FlopReport:
     """Count registered FLOPs and explicitly report unsupported operators."""
-    with torch.no_grad(), _TrackingFlopCounterMode() as counter:
-        model(*inputs)
+    # PyTorch 2.5's ModuleTracker tries to attach a backward hook to views
+    # of trainable query embeddings, even under no_grad. Temporarily disable
+    # gradients without replacing shared parameters or unfreezing frozen ones.
+    trainable = [p for p in model.parameters() if p.requires_grad]
+    try:
+        for parameter in trainable:
+            parameter.requires_grad_(False)
+        with torch.no_grad(), _TrackingFlopCounterMode() as counter:
+            model(*inputs)
+    finally:
+        for parameter in trainable:
+            parameter.requires_grad_(True)
 
     return FlopReport(
         counted_flops=counter.get_total_flops(),
@@ -184,3 +196,59 @@ def profile_model(
         warmup_iterations=warmup_iterations,
         measured_iterations=measured_iterations,
     )
+
+
+def profile_after_eval(
+    model: nn.Module,
+    pixels: torch.Tensor,
+    output: Path,
+    *,
+    run_id: str,
+    epoch: int,
+    warmup: int = 50,
+    iterations: int = 200,
+) -> dict:
+    """Append one forward-only profile using an actual eval image.
+
+    Record training and evaluation peaks before calling this function. No
+    conversion of model parameters to half, synthetic inputs, or labels.
+    """
+    if model.training:
+        raise ValueError("Call profile_after_eval in eval mode")
+    device = pixels.device
+    cuda = device.type == "cuda"
+    inputs = (pixels,)
+    with torch.no_grad(), torch.autocast(device.type, enabled=cuda):
+        flops = count_flops(model, inputs)
+        if cuda:
+            torch.cuda.reset_peak_memory_stats(device)
+        latency = measure_latency(model, inputs, device, warmup, iterations)
+    row = {
+        "run_id": run_id,
+        "epoch": epoch,
+        "model": type(model).__name__,
+        "device": torch.cuda.get_device_name(device) if cuda else str(device),
+        "precision": "amp_fp16" if cuda else "fp32",
+        "input_shape": "x".join(map(str, pixels.shape)),
+        "parameter_count": count_parameters(model),
+        "counted_flops": flops.counted_flops,
+        "flops_complete": flops.is_complete,
+        "counted_operators": "|".join(flops.counted_operators),
+        "unsupported_operators": "|".join(flops.unsupported_operators),
+        "warmup_iterations": warmup,
+        "measured_iterations": iterations,
+        "latency_ms": latency,
+        "peak_allocated_bytes": torch.cuda.max_memory_allocated(device) if cuda else "",
+    }
+    output.parent.mkdir(parents=True, exist_ok=True)
+    existing = output.is_file() and output.stat().st_size > 0
+    if existing:
+        with output.open(encoding="utf-8", newline="") as stream:
+            if next(csv.reader(stream)) != list(row):
+                raise ValueError("Refusing to append a mismatched profile schema")
+    with output.open("a", encoding="utf-8", newline="") as stream:
+        writer = csv.DictWriter(stream, fieldnames=list(row))
+        if not existing:
+            writer.writeheader()
+        writer.writerow(row)
+    return row

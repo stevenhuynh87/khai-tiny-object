@@ -16,12 +16,10 @@
 
 ## Validation
 
-The check was run with the existing environment at
-`F:\Jetson_CVPR\Jetson_Tiny_Object\khai-tiny-object\.venv\Scripts\python.exe`:
+From the repository root, activate the project environment and run the check.
 
 ```powershell
-& "F:\Jetson_CVPR\Jetson_Tiny_Object\khai-tiny-object\.venv\Scripts\python.exe" `
-  scripts\env_check.py
+python scripts\env_check.py
 ```
 
 The script verifies CUDA availability, reports the GPU and VRAM, executes an

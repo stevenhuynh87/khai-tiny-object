@@ -1,0 +1,13 @@
+# Dome-DETR | Sparse attention on high-resolution features
+- Hu et al., ACM MM 2025, [paper](https://doi.org/10.1145/3746027.3754861) and [arXiv:2505.05741v2](https://arxiv.org/abs/2505.05741v2), Figs. 3–4 and Appendix B.
+- The Density-Focal Extractor (DeFE) predicts a spatial heatmap from which MWAS identifies foreground on the shallow feature map.
+- Masked Window Attention Sparsification (MWAS) lowers the threshold just enough to activate at least one location (Eqs. 5–7).
+- Partition the shallow map into non-overlapping windows. Max pooling the binary mask retains any window containing a positive location.
+- This prunes background windows before attention. A selected window still contains all its tokens, including nearby background.
+- The Axis Permuted Encoder adds global and relative positions, attends within retained windows, then permutes axes to exchange information across windows.
+- Appendix B.2 reports 36.1 ± 26.3 enhanced regions for Dome-DETR-L on AI-TOD-V2 validation, showing substantial scene variation.
+- Appendix Table 6 gives theoretical dense (100 windows, 1,500 queries) and sparse (1 window, 300 queries) scenarios on AI-TOD-V2.
+- Dense → sparse GFLOPs are 193.8 → 123.3 (S), 282.8 → 222.3 (M) and 398.9 → 338.4 (L).
+- The S reduction is 36.4%. Both window and query counts change, so the difference cannot be attributed to MWAS alone.
+- Table 2 reports 13.2M parameters and 176.5 mean GFLOPs for Dome-DETR-S on VisDrone validation at 800 × 800.
+- Those published costs depend on scene density, architecture and input shape. They cannot predict memory or latency for the local 640 px smoke test.

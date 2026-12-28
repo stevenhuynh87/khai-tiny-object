@@ -235,7 +235,49 @@ change, using `Get-FileHash -Algorithm SHA256` on the local files.
 | train | `instances_visdrone_train.json` | `dabbcb80b9ea6da0a92109139832f2ac2d673c4bd8220d82c2b74a5f49f307f0` |
 | val | `instances_visdrone_val.json` | `8a34c6136a674d5ba2ad405ecb5694429dfad09196494d60d03f35b43645e386` |
 
+### Sprint 04 verification of the Sprint 03 data
+
+On 2026-12-21, we reran the converter from `311aa66` on both original splits
+in a separate output directory. The train and validation SHA-256 hashes matched
+both the table above and the existing COCO files. All report counts matched.
+Only `annotation_file` differed because the output directory changed.
+
+#### Visual QA
+
+We regenerated all 30 training overlays with seed 2025 and matched every
+manifest row. At contact-sheet resolution we saw no clear class errors or
+displaced boxes. We flagged one possible missing label in `review_07.jpg`
+(image ID 4). A partially visible white truck cab at the lower right has no box
+in either the source labels or COCO. Its truncation makes eligibility uncertain.
+All 2,095 positive and 68 ignored annotations matched the source records.
+This checks conversion fidelity within the sample only.
+
 ## AI-TOD
 
 Sprint 03 does not read or modify AI-TOD files. Background and citation are in
 [`notes/aitod.md`](../notes/aitod.md); AI-TOD-v2 remains reserved for Sprint 06.
+
+### Sprint 04 primary-source check
+
+On 2026-12-26 we checked the [IEEE Xplore record](https://ieeexplore.ieee.org/document/9413340)
+and read the [authors' camera-ready paper](https://drive.google.com/file/d/1IiTp7gilwDCGr8QR_H9Covz8aVK7LXiI/view?usp=sharing)
+linked by the [AI-TOD project](https://github.com/jwwangchn/AI-TOD).
+This updates the source status recorded in Sprint 03. The full text came from
+the authors. Institutional access to the IEEE edition was unavailable.
+
+In Wang et al., *Tiny Object Detection in Aerial Images*, §III-A, Eq. (1)
+(PDF p. 3), the absolute size in pixels is `sqrt(width * height)`. Section III-B
+(p. 4) gives the following groups and shares. Section V-A (p. 7) names their AP
+metrics. These are the original AI-TOD statistics.
+
+| Group | Size in px | Share | Metric |
+|---|---:|---:|---|
+| Very tiny | 2–8 | 13.3% | APvt |
+| Tiny | 8–16 | 72.3% | APt |
+| Small | 16–32 | 12.3% | APs |
+| Medium | 32–64 | 2.1% | APm |
+
+The prose does not specify ownership of shared endpoints. VisDrone uses
+disjoint bins `<8`, `[8,16)`, `[16,32)` and `>=32` for descriptive statistics.
+The outer bins also admit sizes below 2 and above 64 px. This check leaves
+the VisDrone APt evaluation decision for Sprint 05.
